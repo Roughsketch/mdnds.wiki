@@ -1,8 +1,8 @@
-This is a currently in-progress understanding of how NDS files are formatted.
+This is a currently in-progress understanding of how NDS files are formatted to help guide me along the process of making this program functional. A lot of information regarding the header and the basics of the NitroROM File System where thanks to [this guide](http://problemkaputt.de/gbatek.htm#dscartridgeheader).
 
 #Overview
 
-This is an overview of how the NDS format looks on a very basic level. Values that are stored in the header will be noted as `Header (offset)`. They are 4 byte little endian integers unless otherwise noted. It is also important to note that these sections do not always occur back to back. From looking at a handful of files, it seems that some of them store actual file data in sections before the FAT or FNT. It is currently unknown if this is required, but I'm guessing it is implementation defined.
+This is an overview of how the NDS format looks on a very basic level. Values that are stored in the header will be noted as `Header (offset)`. They are 4 byte little endian integers unless otherwise noted. 
 
 | Name                  | Purpose                             |      Start |       Size |
 |:----------------------|:------------------------------------|-----------:|-----------:|
@@ -10,11 +10,30 @@ This is an overview of how the NDS format looks on a very basic level. Values th
 | Padding               | Zero padding until 4000h            |       200h |      3E00h |
 | ARM9 ROM              | ARM9 boot code (?)                  | Header 20h | Header 2Ch |
 | ARM9 Overlay          | ARM9 overlay table                  | Header 50h | Header 54h |
-| Overlay Files (?)     | FAT entries without FNT entries are placed here (?) | After ARM9 Overlay | ? |
+| Overlay Files (?)     | Overlay entries placed here (?)     |          ? |          ? |
 | ARM7 ROM              | ARM7 boot code (?)                  | Header 30h | Header 3Ch |
 | ARM7 Overlay          | ARM7 overlay table                  | Header 58h | Header 5Ch |
 | File Name Table       | Directory and file name information | Header 40h | Header 44h |
 | File Allocation Table | File offset information             | Header 48h | Header 4Ch |
+
+##Notes
+####ARM code and padding
+After the header is padding up to the `4000h` byte mark. This is because ARM9 code must start at at least `4000h` into the file and must be on a `1000h` byte mark. Likewise, ARM7 code must be at least at `8000h` and also be on a `1000h` byte mark, although I have never seen ARM7 code this early in a file thus far.
+
+Padding after the header is usually filled with zeroes, but in many other places in the file `FFh` is used for padding instead. For example, when padding overlay files `FFh` is used instead of `00h`. `FFh` is also used when padding the file to the nearest power of two size.
+
+####Overlays
+Overlay files can be found in a ROM by finding the starting file id in the root node of the FNT. Any entry in the FAT that falls under the starting file id is an overlay file. These files vary in size and as of now their purpose is unknown. All the overlays must be padded with `FFh` to the nearest `100h` byte boundary when put into a re-built ROM.
+
+Here is a pseudo code example:
+```c++
+int start_file_id = FNT.root().file_id();
+
+for (int i = 0; i < start_file_id; i++)
+{
+  //  Get FAT entry at index i and use it to read the overlay from the ROM
+}
+```
 
 #Header
 
