@@ -10,6 +10,7 @@ This is an overview of how the NDS format looks on a very basic level. Values th
 | Padding               | Zero padding until 4000h            |       200h |      3E00h |
 | ARM9 ROM              | ARM9 boot code (?)                  | Header 20h | Header 2Ch |
 | ARM9 Overlay          | ARM9 overlay table                  | Header 50h | Header 54h |
+| Overlay Files (?)     | FAT entries without FNT entries are placed here (?) | After ARM9 Overlay | ? |
 | ARM7 ROM              | ARM7 boot code (?)                  | Header 30h | Header 3Ch |
 | ARM7 Overlay          | ARM7 overlay table                  | Header 58h | Header 5Ch |
 | File Name Table       | Directory and file name information | Header 40h | Header 44h |
