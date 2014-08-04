@@ -18,12 +18,12 @@ This is an overview of how the NDS format looks on a very basic level. Values th
 
 ##Notes
 ####ARM code and padding
-After the header is padding up to the `4000h` byte mark. This is because ARM9 code must start at at least `4000h` into the file and must be on a `1000h` byte mark. Likewise, ARM7 code must be at least at `8000h` and also be on a `1000h` byte mark, although I have never seen ARM7 code this early in a file thus far.
+After the header is zero padding up to the `4000h` byte mark. This is because ARM9 code must start at at least `4000h` into the file and must be on a `1000h` byte mark. ARM7 code should be at least at `8000h` and also be on a `1000h` byte mark, although there are working examples where it is on a `100h` byte mark instead.
 
-Padding after the header is usually filled with zeroes, but in many other places in the file `FFh` is used for padding instead. For example, when padding overlay files `FFh` is used instead of `00h`. `FFh` is also used when padding the file to the nearest power of two size.
+Padding after the header is usually filled with zeroes, but in many other places in the file `FFh` is used for padding instead. For example, when padding the file to the nearest power of two size `FFh` is used instead of `00h`.
 
 ####Overlays
-Overlay files can be found in a ROM by finding the starting file id in the root node of the FNT. Any entry in the FAT that falls under the starting file id is an overlay file. These files vary in size and as of now their purpose is unknown. All the overlays must be padded with `FFh` to the nearest `100h` byte boundary when put into a re-built ROM.
+Overlay files can be found in a ROM by finding the starting file id in the root node of the FNT. Any entry in the FAT that falls under the starting file id is an overlay file. These files vary in size and as of now their purpose is unknown. From my testing it seems it is best to put the overlay files exactly where they used to be in the file by reading the old FAT.
 
 Here is a pseudo code example:
 ```c++
