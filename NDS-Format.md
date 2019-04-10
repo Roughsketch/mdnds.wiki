@@ -1,6 +1,6 @@
 This is a currently in-progress understanding of how NDS files are formatted to help guide me along the process of making this program functional. A lot of information regarding the header and the basics of the NitroROM File System where thanks to [this guide](http://problemkaputt.de/gbatek.htm#dscartridgeheader).
 
-#Overview
+# Overview
 
 This is an overview of how the NDS format looks on a very basic level. Values that are stored in the header will be noted as `Header (offset)`. They are 4 byte little endian integers unless otherwise noted. 
 
@@ -16,13 +16,13 @@ This is an overview of how the NDS format looks on a very basic level. Values th
 | File Name Table       | Directory and file name information | Header 40h | Header 44h |
 | File Allocation Table | File offset information             | Header 48h | Header 4Ch |
 
-##Notes
-####ARM code and padding
+## Notes
+#### ARM code and padding
 After the header is zero padding up to the `4000h` byte mark. This is because ARM9 code must start at at least `4000h` into the file and must be on a `1000h` byte mark. ARM7 code should be at least at `8000h` and also be on a `1000h` byte mark, although there are working examples where it is on a `100h` byte mark instead.
 
 Padding after the header is usually filled with zeroes, but in many other places in the file `FFh` is used for padding instead. For example, when padding the file to the nearest power of two size `FFh` is used instead of `00h`.
 
-####Overlays
+#### Overlays
 Overlay files can be found in a ROM by finding the starting file id in the root node of the FNT. Any entry in the FAT that falls under the starting file id is an overlay file. These files vary in size and as of now their purpose is unknown. From my testing it seems it is best to put the overlay files exactly where they used to be in the file by reading the old FAT.
 
 Here is a pseudo code example:
@@ -35,7 +35,7 @@ for (int i = 0; i < start_file_id; i++)
 }
 ```
 
-#Header
+# Header
 
 | Address | Bytes | Explanation                                     |
 |:--------|------:|:------------------------------------------------|
